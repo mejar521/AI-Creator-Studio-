@@ -1,0 +1,401 @@
+
+
+<!DOCTYPE html>
+
+<html lang="en">
+
+<head>
+
+  <meta charset="UTF-8">
+
+  <meta name="viewport"
+
+    content="width=device-width, initial-scale=1">
+
+  <meta name="theme-color" content="#101522">
+
+  <title>AI Creator Studio</title>
+
+  <link rel="manifest" href="./manifest.json">
+
+  <link rel="icon" href="./icon.svg">
+
+  <style>
+
+    * { box-sizing: border-box; }
+
+    body {
+
+      margin: 0;
+
+      font-family: Arial, sans-serif;
+
+      background: #101522;
+
+      color: white;
+
+      padding: 20px;
+
+    }
+
+    header {
+
+      display: flex;
+
+      justify-content: space-between;
+
+      align-items: center;
+
+      margin-bottom: 28px;
+
+    }
+
+    h1 { font-size: 25px; margin: 0; }
+
+    p { color: #aab5c8; }
+
+    .tag {
+
+      background: #203b34;
+
+      color: #73e5b0;
+
+      padding: 7px 12px;
+
+      border-radius: 20px;
+
+      font-size: 12px;
+
+    }
+
+    .panel {
+
+      background: #202b40;
+
+      padding: 18px;
+
+      border-radius: 18px;
+
+      margin-bottom: 18px;
+
+    }
+
+    .grid {
+
+      display: grid;
+
+      grid-template-columns: repeat(2, 1fr);
+
+      gap: 12px;
+
+    }
+
+    .tool {
+
+      background: #303f5a;
+
+      padding: 22px 14px;
+
+      border-radius: 14px;
+
+      cursor: pointer;
+
+      border: 1px solid #40516c;
+
+      color: white;
+
+      text-align: left;
+
+      font-size: 16px;
+
+    }
+
+    .tool span {
+
+      display: block;
+
+      font-size: 28px;
+
+      margin-bottom: 12px;
+
+    }
+
+    textarea {
+
+      width: 100%;
+
+      min-height: 110px;
+
+      background: #303f5a;
+
+      color: white;
+
+      border: 1px solid #53647f;
+
+      padding: 14px;
+
+      border-radius: 12px;
+
+      font-size: 16px;
+
+      resize: vertical;
+
+    }
+
+    button {
+
+      cursor: pointer;
+
+      border: 0;
+
+      border-radius: 12px;
+
+      padding: 14px;
+
+      font-size: 15px;
+
+      font-weight: bold;
+
+    }
+
+    .generate {
+
+      width: 100%;
+
+      background: #536fea;
+
+      color: white;
+
+      margin-top: 14px;
+
+    }
+
+    .upload {
+
+      width: 100%;
+
+      background: #303f5a;
+
+      color: white;
+
+      margin-top: 10px;
+
+    }
+
+    #preview {
+
+      max-width: 100%;
+
+      max-height: 250px;
+
+      margin-top: 12px;
+
+      border-radius: 12px;
+
+      display: none;
+
+    }
+
+    #status {
+
+      color: #9fe4c5;
+
+      font-size: 14px;
+
+      line-height: 1.5;
+
+    }
+
+    footer {
+
+      color: #8190a8;
+
+      text-align: center;
+
+      margin: 30px 0 10px;
+
+      font-size: 12px;
+
+    }
+
+  </style>
+
+</head>
+
+<body>
+
+  <header>
+
+    <div>
+
+      <h1>✦ AI Creator Studio</h1>
+
+      <p>Your AI creative workspace</p>
+
+    </div>
+
+    <span class="tag">STUDIO</span>
+
+  </header>
+
+  <section class="panel">
+
+    <h3>What do you want to create?</h3>
+
+    <div class="grid">
+
+      <button class="tool" onclick="choose('AI Video Maker')">
+
+        <span>🎬</span>Video Maker
+
+      </button>
+
+      <button class="tool" onclick="choose('AI Image Maker')">
+
+        <span>🖼️</span>Image Maker
+
+      </button>
+
+      <button class="tool" onclick="choose('AI Voice Studio')">
+
+        <span>🎙️</span>Voice Studio
+
+      </button>
+
+      <button class="tool" onclick="choose('Video Editor')">
+
+        <span>✂️</span>Video Editor
+
+      </button>
+
+    </div>
+
+  </section>
+
+  <section class="panel">
+
+    <h3 id="heading">Create with AI</h3>
+
+    <p>Describe what you want to create.</p>
+
+    <textarea id="prompt"
+
+      placeholder="Describe your imagination..."></textarea>
+
+    <input id="file" type="file"
+
+      accept="image/*,video/*" hidden>
+
+    <button class="upload"
+
+      onclick="document.getElementById('file').click()">
+
+      + Upload Photo / Video
+
+    </button>
+
+    <img id="preview" alt="Uploaded preview">
+
+    <button class="generate" onclick="generate()">
+
+      ✦ Generate with AI
+
+    </button>
+
+    <p id="status" aria-live="polite">
+
+      Select a creative tool to begin.
+
+    </p>
+
+  </section>
+
+  <footer>
+
+    AI Creator Studio · Version 1.0
+
+  </footer>
+
+  <script>
+
+    let selectedTool = "AI Creator Studio";
+
+    function choose(tool) {
+
+      selectedTool = tool;
+
+      document.getElementById("heading").textContent = tool;
+
+      document.getElementById("status").textContent =
+
+        tool + " selected. Enter your prompt.";
+
+    }
+
+    function generate() {
+
+      const prompt = document.getElementById("prompt").value.trim();
+
+      if (!prompt) {
+
+        document.getElementById("status").textContent =
+
+          "Please enter a description first.";
+
+        return;
+
+      }
+
+      document.getElementById("status").textContent =
+
+        "Your prompt is ready. AI generation API will be connected in a later step.";
+
+    }
+
+    document.getElementById("file").addEventListener("change", function(e) {
+
+      const file = e.target.files[0];
+
+      if (!file) return;
+
+      const preview = document.getElementById("preview");
+
+      if (file.type.startsWith("image/")) {
+
+        preview.src = URL.createObjectURL(file);
+
+        preview.style.display = "block";
+
+        document.getElementById("status").textContent =
+
+          "Image uploaded successfully.";
+
+      } else if (file.type.startsWith("video/")) {
+
+        preview.style.display = "none";
+
+        document.getElementById("status").textContent =
+
+          "Video selected successfully.";
+
+      }
+
+    });
+
+    if ("serviceWorker" in navigator) {
+
+      window.addEventListener("load", () => {
+
+        navigator.serviceWorker.register("./sw.js")
+
+          .catch(console.error);
+
+      });
+
+    }
+
+  </script>
+
+</body>
+
+</html>
