@@ -394,8 +394,95 @@
 
     }
 
-  </script>
+  
+const API_URL =
+  "https://cold-mountain-aaae.modikishan521.workers.dev";
+
+let selectedTool = "AI Creator Studio";
+
+function choose(tool) {
+  selectedTool = tool;
+  document.getElementById("heading").textContent = tool;
+  document.getElementById("status").textContent =
+    tool + " selected. Enter your prompt.";
+}
+
+async function generate() {
+  const prompt = document.getElementById("prompt").value.trim();
+  const status = document.getElementById("status");
+  const generated = document.getElementById("generated");
+
+  if (!prompt) {
+    status.textContent = "Please enter a description first.";
+    return;
+  }
+
+  if (selectedTool !== "AI Image Maker") {
+    status.textContent =
+      "Currently, AI Image Maker is available. Other tools are coming next.";
+    return;
+  }
+
+  generated.style.display = "none";
+  status.textContent = "Generating image... Please wait.";
+
+  try {
+    const response = await fetch(API_URL + "/api/generate", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify({ prompt })
+    });
+
+    const data = await response.json();
+
+    if (!response.ok) {
+      throw new Error(data.error || "Generation failed.");
+    }
+
+    if (!data.dataURI) {
+      throw new Error("Image data was not received.");
+    }
+
+    generated.src = data.dataURI;
+    generated.style.display = "block";
+    status.textContent = "Image generated successfully!";
+
+  } catch (error) {
+    status.textContent = "Error: " + error.message;
+  }
+}
+
+document.getElementById("file").addEventListener("change", function(e) {
+  const file = e.target.files[0];
+  if (!file) return;
+
+  const preview = document.getElementById("preview");
+
+  if (file.type.startsWith("image/")) {
+    preview.src = URL.createObjectURL(file);
+    preview.style.display = "block";
+    document.getElementById("status").textContent =
+      "Image uploaded successfully.";
+  } else if (file.type.startsWith("video/")) {
+    preview.style.display = "none";
+    document.getElementById("status").textContent =
+      "Video selected successfully.";
+  }
+});
+
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("./sw.js")
+      .catch(console.error);
+  });
+}
+
 
 </body>
 
 </html>
+<img id="preview" alt="Uploaded preview">
+<img id="generated" alt="AI Generated Image"
+style="max-width:100%; max-height:400px; margin-top:15px; border-radius:12px; display:none;">
